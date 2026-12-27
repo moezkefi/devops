@@ -1,0 +1,105 @@
+{
+  "uid": "devops-course",
+  "title": "DevOps - Gestion des projets",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "VM - CPU utilization",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "devops-prometheus"
+      },
+      "gridPos": {
+        "w": 8,
+        "h": 10,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[2m])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "devops-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Jenkins - Builds by result",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "devops-prometheus"
+      },
+      "gridPos": {
+        "w": 8,
+        "h": 10,
+        "x": 8,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (default_jenkins_builds_total_build_count{job=\"jenkins\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "devops-prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Spring Boot - JVM heap used",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "devops-prometheus"
+      },
+      "gridPos": {
+        "w": 8,
+        "h": 10,
+        "x": 16,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(jvm_memory_used_bytes{job=\"spring\",area=\"heap\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "devops-prometheus"
+          }
+        }
+      ]
+    }
+  ]
+}

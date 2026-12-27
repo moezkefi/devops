@@ -1,0 +1,30 @@
+groups:
+  - name: devops-course
+    rules:
+      - alert: HostCpuHigh
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[2m]))) > 80
+        for: 2m
+        labels: {tier: vm}
+        annotations:
+          summary: VM CPU use exceeds 80 percent
+
+      - alert: JenkinsExecutorQueue
+        expr: default_jenkins_executors_queue_length{job="jenkins"} > 0
+        for: 5m
+        labels: {tier: jenkins}
+        annotations:
+          summary: Jenkins jobs are waiting for an executor
+
+      - alert: SpringHttpErrors
+        expr: sum(rate(http_server_requests_seconds_count{job="spring",status=~"5.."}[5m])) > 0.05
+        for: 2m
+        labels: {tier: spring}
+        annotations:
+          summary: Spring Boot is returning HTTP 5xx errors
+
+      - alert: NodeExporterUnavailable
+        expr: up{job="node"} == 0
+        for: 30s
+        labels: {tier: vm}
+        annotations:
+          summary: Prometheus cannot scrape the VM Node Exporter

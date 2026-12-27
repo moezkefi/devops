@@ -63,7 +63,7 @@ pipeline {
             when { expression { params.RUN_SONAR } }
             steps {
                 dir('backend') {
-                    withSonarQubeEnv('SonarQube') {
+                    withSonarQubeEnv(installationName: 'SonarQube', credentialsId: 'devops-sonar-token') {
                         sh 'mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar -Dsonar.projectKey=devops-backend'
                     }
                 }

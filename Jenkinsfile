@@ -24,13 +24,13 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
                 script {
+                    def source = checkout scm
                     if (params.PUSH_IMAGES && !(params.DOCKERHUB_NAMESPACE ==~ /[a-z0-9]+(?:[-_][a-z0-9]+)*/)) {
                         error('Enter your Docker Hub namespace before publishing.')
                     }
                     def prefix = params.PUSH_IMAGES ? "${params.DOCKERHUB_NAMESPACE}/" : 'devops-'
-                    def tag = "${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(8)}"
+                    def tag = "${env.BUILD_NUMBER}-${source.GIT_COMMIT.take(8)}"
                     env.BACKEND_IMAGE = "${prefix}backend:${tag}"
                     env.FRONTEND_IMAGE = "${prefix}frontend:${tag}"
                     env.PUBLISHED = params.PUSH_IMAGES.toString()
@@ -133,7 +133,7 @@ pipeline {
         stage('Deploy Minikube') {
             when { expression { params.DEPLOY_KUBERNETES } }
             steps {
-                sh 'bash ci/deploy-kubernetes.sh'
+                sh 'PATH="$HOME/.local/bin:$PATH" bash ci/deploy-kubernetes.sh'
             }
         }
     }

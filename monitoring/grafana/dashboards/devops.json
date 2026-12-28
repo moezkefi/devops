@@ -42,7 +42,7 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Jenkins - Builds by result",
+      "title": "Jenkins - Total and successful builds",
       "datasource": {
         "type": "prometheus",
         "uid": "devops-prometheus"
@@ -62,7 +62,17 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (status) (default_jenkins_builds_total_build_count{job=\"jenkins\"})",
+          "expr": "sum(default_jenkins_builds_total_build_count_total{job=\"jenkins\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "devops-prometheus"
+          },
+          "legendFormat": "Total"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(default_jenkins_builds_success_build_count_total{job=\"jenkins\"})",
+          "legendFormat": "Successful",
           "datasource": {
             "type": "prometheus",
             "uid": "devops-prometheus"

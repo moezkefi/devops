@@ -2,6 +2,7 @@ package tn.esprit.backend.controller;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.service.IEquipeService;
 
@@ -10,19 +11,18 @@ import java.util.List;
 @RestController
 @RequestMapping("/equipe")
 @AllArgsConstructor
-@CrossOrigin("*")
 public class EquipeController {
 
     IEquipeService equipeService;
 
     @PostMapping("/add")
-    public Equipe addEquipe(@RequestBody Equipe equipe) {
-        return equipeService.addEquipe(equipe);
+    public Equipe addEquipe(@RequestBody EquipeRequest request) {
+        return equipeService.addEquipe(request.toEntity());
     }
 
     @PutMapping("/update")
-    public Equipe updateEquipe(@RequestBody Equipe equipe) {
-        return equipeService.updateEquipe(equipe);
+    public Equipe updateEquipe(@RequestBody EquipeRequest request) {
+        return equipeService.updateEquipe(request.toEntity());
     }
 
     @DeleteMapping("/delete/{id}")
@@ -54,4 +54,21 @@ public class EquipeController {
     public Equipe assignEquipeToProjet(@PathVariable Long equipeId, @PathVariable Long projetId) {
         return equipeService.assignEquipeToProjet(equipeId, projetId);
     }
+
+    public record EquipeRequest(Long id, String nom, String specialite, EntrepriseReference entreprise) {
+        Equipe toEntity() {
+            Equipe entity = new Equipe();
+            entity.setId(id);
+            entity.setNom(nom);
+            entity.setSpecialite(specialite);
+            if (entreprise != null && entreprise.id() != null) {
+                Entreprise reference = new Entreprise();
+                reference.setId(entreprise.id());
+                entity.setEntreprise(reference);
+            }
+            return entity;
+        }
+    }
+
+    public record EntrepriseReference(Long id) {}
 }

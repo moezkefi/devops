@@ -10,19 +10,18 @@ import java.util.List;
 @RestController
 @RequestMapping("/entreprise")
 @AllArgsConstructor
-@CrossOrigin("*")
 public class EntrepriseController {
 
     IEntrepriseService entrepriseService;
 
     @PostMapping("/add")
-    public Entreprise addEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.addEntreprise(entreprise);
+    public Entreprise addEntreprise(@RequestBody EntrepriseRequest request) {
+        return entrepriseService.addEntreprise(request.toEntity());
     }
 
     @PutMapping("/update")
-    public Entreprise updateEntreprise(@RequestBody Entreprise entreprise) {
-        return entrepriseService.updateEntreprise(entreprise);
+    public Entreprise updateEntreprise(@RequestBody EntrepriseRequest request) {
+        return entrepriseService.updateEntreprise(request.toEntity());
     }
 
     @DeleteMapping("/delete/{id}")
@@ -38,5 +37,15 @@ public class EntrepriseController {
     @GetMapping("/all")
     public List<Entreprise> getAllEntreprises() {
         return entrepriseService.getAllEntreprises();
+    }
+
+    public record EntrepriseRequest(Long id, String nom, String adresse) {
+        Entreprise toEntity() {
+            Entreprise entity = new Entreprise();
+            entity.setId(id);
+            entity.setNom(nom);
+            entity.setAdresse(adresse);
+            return entity;
+        }
     }
 }

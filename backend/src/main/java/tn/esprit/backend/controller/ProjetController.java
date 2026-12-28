@@ -10,19 +10,18 @@ import java.util.List;
 @RestController
 @RequestMapping("/projet")
 @AllArgsConstructor
-@CrossOrigin("*")
 public class ProjetController {
 
     IProjetService projetService;
 
     @PostMapping("/add")
-    public Projet addProjet(@RequestBody Projet projet) {
-        return projetService.addProjet(projet);
+    public Projet addProjet(@RequestBody ProjetRequest request) {
+        return projetService.addProjet(request.toEntity());
     }
 
     @PutMapping("/update")
-    public Projet updateProjet(@RequestBody Projet projet) {
-        return projetService.updateProjet(projet);
+    public Projet updateProjet(@RequestBody ProjetRequest request) {
+        return projetService.updateProjet(request.toEntity());
     }
 
     @DeleteMapping("/delete/{id}")
@@ -38,5 +37,14 @@ public class ProjetController {
     @GetMapping("/all")
     public List<Projet> getAllProjets() {
         return projetService.getAllProjets();
+    }
+
+    public record ProjetRequest(Long id, String sujet) {
+        Projet toEntity() {
+            Projet entity = new Projet();
+            entity.setId(id);
+            entity.setSujet(sujet);
+            return entity;
+        }
     }
 }
